@@ -1,0 +1,207 @@
+/*
+ * Design tokens — «Пульс» fitness club IS.
+ *
+ * Two tiers (better-colors):
+ *  1. Primitives — 12-step ramps named by hue, role-defined like Radix (step 9 = solid fill).
+ *     Generated in OKLCH (constant hue per ramp, chroma peaking mid-ramp, finer light end)
+ *     and written as hex. Never referenced in components.
+ *  2. Semantic tokens — named by role. Components use only these.
+ *
+ * Measured WCAG 2 contrast (declared pairs):
+ *  text-primary  #152223 on bg-page #f8fbfb ............ 15.71:1
+ *  text-secondary #435354 on bg-surface #fff ........... 8.06:1  (on bg-muted #e4ebeb 6.68:1)
+ *  white on accent-solid #087970 ....................... 5.28:1  (hover #00675e 6.77:1)
+ *  accent-text #005e55 on white 7.69:1, on accent-subtle #cdf3ed 6.46:1
+ *  border-strong (inputs) #7c898a on white ............. 3.62:1  (1.4.11 ≥ 3:1)
+ *  focus ring #087970 on white ......................... 5.28:1
+ *  white on danger-solid #ba2b2e ....................... 6.05:1
+ *  danger-text #94151d on danger-subtle #ffe1de ........ 7.16:1
+ *  warning-text #6f4606 on warning-subtle #ffe4c6 ...... 6.72:1
+ *  success-text #10602d on success-subtle #d3f4d8 ...... 6.48:1
+ *  sidebar text #fff on #152223 16.34:1, muted #a7b4b4 on #152223 7.65:1, active #81d6cb on #002722 9.45:1
+ */
+
+:root {
+  /* ---------- Primitives ---------- */
+  /* Neutral — cool, faintly tinted toward the accent (OKLCH h 200) */
+  --slate-1: #f8fbfb;
+  --slate-2: #f0f4f5;
+  --slate-3: #e4ebeb;
+  --slate-4: #d8e0e0;
+  --slate-5: #cbd5d5;
+  --slate-6: #bcc7c7;
+  --slate-7: #a7b4b4;
+  --slate-8: #7c898a;
+  --slate-9: #5c6d6d;
+  --slate-10: #4b5c5c;
+  --slate-11: #435354;
+  --slate-12: #152223;
+
+  /* Accent — deep teal (OKLCH h 185) */
+  --teal-1: #f2fdfb;
+  --teal-2: #e2f9f6;
+  --teal-3: #cdf3ed;
+  --teal-4: #b6ebe3;
+  --teal-5: #9ee2d8;
+  --teal-6: #81d6cb;
+  --teal-7: #5cc6b9;
+  --teal-8: #009b8f;
+  --teal-9: #087970;
+  --teal-10: #00675e;
+  --teal-11: #005e55;
+  --teal-12: #002722;
+
+  /* Status ramps — only the roles the product renders */
+  --red-3: #ffe1de;
+  --red-6: #ffaba3;
+  --red-9: #ba2b2e;
+  --red-10: #a50d1c;
+  --red-11: #94151d;
+
+  --amber-3: #ffe4c6;
+  --amber-6: #f6b669;
+  --amber-9: #925b00;
+  --amber-11: #6f4606;
+
+  --green-3: #d3f4d8;
+  --green-6: #95d7a2;
+  --green-9: #1d7d3e;
+  --green-11: #10602d;
+
+  /* ---------- Semantic colors ---------- */
+  --color-bg-page: var(--slate-1);
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: var(--slate-2);
+  --color-bg-muted: var(--slate-3);
+  --color-bg-hover: var(--slate-3);
+  --color-bg-selected: var(--teal-3);
+
+  --color-text-primary: var(--slate-12);
+  --color-text-secondary: var(--slate-11);
+  --color-text-on-solid: #ffffff;
+  --color-text-placeholder: var(--slate-9);
+
+  --color-border-subtle: var(--slate-4);
+  --color-border: var(--slate-6);
+  --color-border-strong: var(--slate-8);
+
+  --color-accent-subtle: var(--teal-3);
+  --color-accent-subtle-hover: var(--teal-4);
+  --color-accent-border: var(--teal-7);
+  --color-accent-solid: var(--teal-9);
+  --color-accent-solid-hover: var(--teal-10);
+  --color-accent-text: var(--teal-11);
+  --color-accent-chart: var(--teal-8);
+  --color-accent-chart-muted: var(--teal-5);
+
+  --color-danger-subtle: var(--red-3);
+  --color-danger-border: var(--red-6);
+  --color-danger-solid: var(--red-9);
+  --color-danger-solid-hover: var(--red-10);
+  --color-danger-text: var(--red-11);
+
+  --color-warning-subtle: var(--amber-3);
+  --color-warning-border: var(--amber-6);
+  --color-warning-solid: var(--amber-9);
+  --color-warning-text: var(--amber-11);
+
+  --color-success-subtle: var(--green-3);
+  --color-success-border: var(--green-6);
+  --color-success-solid: var(--green-9);
+  --color-success-text: var(--green-11);
+
+  --color-focus-ring: var(--teal-9);
+
+  /* Navigation rail (dark chrome) */
+  --color-nav-bg: var(--slate-12);
+  --color-nav-text: #ffffff;
+  --color-nav-text-muted: var(--slate-7);
+  --color-nav-active-bg: var(--teal-12);
+  --color-nav-active-text: var(--teal-6);
+  --color-nav-hover-bg: #1f3132;
+
+  /* Heatmap scale — sequential steps of the accent ramp */
+  --color-heat-0: var(--slate-2);
+  --color-heat-1: var(--teal-3);
+  --color-heat-2: var(--teal-5);
+  --color-heat-3: var(--teal-7);
+  --color-heat-4: var(--teal-9);
+  --color-heat-5: var(--teal-11);
+
+  --color-overlay: rgb(21 34 35 / 0.5);
+
+  /* ---------- Typography (better-typography) ---------- */
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", Arial, sans-serif;
+  /* Bahnschrift ships with Windows 10+, has Cyrillic, and gives headings a DIN-like sporty voice */
+  --font-display: "Bahnschrift", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --text-display: 2rem;      /* 32 — KPI figures, page hero */
+  --text-title: 1.5rem;      /* 24 — h1 */
+  --text-heading: 1.125rem;  /* 18 — h2 */
+  --text-subheading: 1rem;   /* 16 — h3 */
+  --text-body: 0.9375rem;    /* 15 — dense professional tool */
+  --text-ui: 0.875rem;       /* 14 — table cells, buttons */
+  --text-caption: 0.8125rem; /* 13 — helper text, meta */
+  --text-overline: 0.75rem;  /* 12 — uppercase labels */
+
+  --leading-display: 1.1;
+  --leading-heading: 1.25;
+  --leading-body: 1.5;
+  --leading-caption: 1.4;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-heading: -0.01em;
+  --tracking-overline: 0.06em;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* ---------- Surfaces (better-ui) ---------- */
+  --radius-sm: 6px;   /* badges, chips */
+  --radius-md: 8px;   /* buttons, inputs */
+  --radius-lg: 12px;  /* cards, dialogs */
+  --radius-xl: 20px;  /* card wrapping an 8px-padded radius-lg child */
+  --radius-full: 999px;
+
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08),
+    0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
+  --shadow-overlay:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 8px 24px -4px oklch(0 0 0 / 0.16),
+    0px 24px 48px -12px oklch(0 0 0 / 0.18);
+
+  /* ---------- Sizing & layout ---------- */
+  --control-height: 2.5rem;     /* 40px desktop target */
+  --control-height-sm: 2rem;    /* 32px dense rows (≥ 24px WCAG 2.5.8) */
+  --sidebar-width: 15rem;
+  --topbar-height: 3.5rem;
+  --content-max: 80rem;
+  --measure: 65ch;
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-toast: 200;
+}
