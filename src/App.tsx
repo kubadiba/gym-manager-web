@@ -1,0 +1,55 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { homeFor, useAuth } from './auth/AuthContext';
+import { RequireRole } from './auth/RequireRole';
+import { AppShell } from './layouts/AppShell';
+import { LoadingState } from './components/ui/Display';
+import { LoginPage } from './pages/public/LoginPage';
+import { RegisterPage } from './pages/public/RegisterPage';
+import { PublicTariffsPage } from './pages/public/PublicTariffsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+function RootRedirect() {
+  const { user, initializing } = useAuth();
+  if (initializing) return <LoadingState label="Перевіряємо сесію…" />;
+  return <Navigate to={user ? homeFor(user.role) : '/login'} replace />;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<RootRedirect />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/tariffs" element={<PublicTariffsPage />} />
+
+      <Route
+        path="/admin"
+        element={
+          <RequireRole role="admin">
+            <AppShell role="admin" />
+          </RequireRole>
+        }
+      ></Route>
+
+      <Route
+        path="/trainer"
+        element={
+          <RequireRole role="trainer">
+            <AppShell role="trainer" />
+          </RequireRole>
+        }
+      ></Route>
+
+      <Route
+        path="/client"
+        element={
+          <RequireRole role="client">
+            <AppShell role="client" />
+          </RequireRole>
+        }
+      ></Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}

@@ -91,6 +91,7 @@
   --color-accent-solid: var(--teal-9);
   --color-accent-solid-hover: var(--teal-10);
   --color-accent-text: var(--teal-11);
+  --color-accent-text-strong: var(--teal-12);
   --color-accent-chart: var(--teal-8);
   --color-accent-chart-muted: var(--teal-5);
 
@@ -119,6 +120,8 @@
   --color-nav-active-bg: var(--teal-12);
   --color-nav-active-text: var(--teal-6);
   --color-nav-hover-bg: #1f3132;
+  --color-success-on-dark: var(--green-6);
+  --color-danger-on-dark: var(--red-6);
 
   /* Heatmap scale — sequential steps of the accent ramp */
   --color-heat-0: var(--slate-2);
