@@ -61,8 +61,8 @@ def _describe(err: dict) -> str:
     etype = err.get("type", "")
     if etype == "value_error":
         msg = str(err.get("msg", "")).removeprefix("Value error, ")
-        if "email" in msg.lower() and "@" not in msg:
-            msg = "некоректна адреса email"
+        if loc and loc[-1] == "email":
+            msg = "некоректна адреса"
     else:
         msg = _TYPE_MESSAGES.get(etype, "некоректне значення")
     return f"{field}: {msg}" if field else msg

@@ -14,7 +14,7 @@ def login(body: LoginIn, svc: AuthService = Depends(get_auth_service)):
     return svc.login(body.email, body.password)
 
 
-@router.post("/register", response_model=TokenOut, status_code=201)
+@router.post("/register", response_model=TokenOut)
 def register(body: RegisterIn, svc: AuthService = Depends(get_auth_service)):
     return svc.register(body)
 
