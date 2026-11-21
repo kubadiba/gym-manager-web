@@ -7,12 +7,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.errors import DropEmptyQueryParamsMiddleware, register_error_handlers
 from app.api.router import api_router
 from app.core.config import get_settings
-from app.core.database import create_tables
+from app.core.database import SessionLocal, create_tables
+from app.core.events import EventBus
+from app.domain.notifications.observers import register_observers
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
+    register_observers(EventBus.instance(), SessionLocal)
     yield
 
 
