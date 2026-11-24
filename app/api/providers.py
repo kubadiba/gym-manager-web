@@ -9,6 +9,7 @@ from app.services.client_service import ClientService
 from app.services.membership_service import MembershipService
 from app.services.payment_service import PaymentService
 from app.services.trainer_service import TrainerService
+from app.services.visit_service import VisitService
 
 
 def get_auth_service(uow: UnitOfWork = Depends(get_uow)) -> AuthService:
@@ -36,6 +37,10 @@ def get_client_service(
     memberships: MembershipService = Depends(get_membership_service),
 ) -> ClientService:
     return ClientService(uow, memberships)
+
+
+def get_visit_service(uow: UnitOfWork = Depends(get_uow)) -> VisitService:
+    return VisitService(uow)
 
 
 def get_payment_service(uow: UnitOfWork = Depends(get_uow)) -> PaymentService:

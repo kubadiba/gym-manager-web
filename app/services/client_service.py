@@ -19,7 +19,9 @@ class ClientService:
             clients = [c for c in clients if c.membership_status == status]
         return clients
 
-    def get(self, client_id: int) -> Client:
+    def get(self, client_id: int, refresh: bool = False) -> Client:
+        if refresh:
+            self.memberships.refresh_statuses()
         client = self.uow.clients.get(client_id)
         if client is None:
             raise NotFoundError("Клієнта не знайдено")

@@ -29,7 +29,7 @@ def create_client(body: ClientIn, svc: ClientService = Depends(get_client_servic
 
 @router.get("/{client_id}", response_model=ClientOut, dependencies=staff)
 def get_client(client_id: int, svc: ClientService = Depends(get_client_service)):
-    return svc.get(client_id)
+    return svc.get(client_id, refresh=True)
 
 
 @router.put("/{client_id}", response_model=ClientOut, dependencies=admin_only)
