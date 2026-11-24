@@ -5,6 +5,9 @@ from app.core.deps import get_uow
 from app.repositories import UnitOfWork
 from app.services.auth_service import AuthService
 from app.services.catalog_service import HallService, TariffService
+from app.services.client_service import ClientService
+from app.services.membership_service import MembershipService
+from app.services.payment_service import PaymentService
 from app.services.trainer_service import TrainerService
 
 
@@ -22,3 +25,18 @@ def get_tariff_service(uow: UnitOfWork = Depends(get_uow)) -> TariffService:
 
 def get_trainer_service(uow: UnitOfWork = Depends(get_uow)) -> TrainerService:
     return TrainerService(uow, AuthService(uow))
+
+
+def get_membership_service(uow: UnitOfWork = Depends(get_uow)) -> MembershipService:
+    return MembershipService(uow)
+
+
+def get_client_service(
+    uow: UnitOfWork = Depends(get_uow),
+    memberships: MembershipService = Depends(get_membership_service),
+) -> ClientService:
+    return ClientService(uow, memberships)
+
+
+def get_payment_service(uow: UnitOfWork = Depends(get_uow)) -> PaymentService:
+    return PaymentService(uow)

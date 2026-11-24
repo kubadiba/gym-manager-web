@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.events import EventBus
 from app.domain import events as ev
+from app.domain.club_settings import load_settings
 from app.domain.notifications.adapters import (
     EmailAdapter,
     FakeSmsGatewayClient,
@@ -114,8 +115,8 @@ class NotificationObserver:
         if not messages:
             return
         with self._session_factory() as db:
-            settings = SettingRepository(db).get_all()
-            channels = self._registry.resolve(settings.get("notification_channels", ["in_app"]))
+            settings = load_settings(SettingRepository(db))
+            channels = self._registry.resolve(settings["notification_channels"])
             for msg in messages:
                 client = db.get(Client, msg.client_id)
                 if client is None:
