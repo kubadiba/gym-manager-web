@@ -9,6 +9,8 @@ import { PublicTariffsPage } from './pages/public/PublicTariffsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ClientsPage } from './pages/admin/clients/ClientsPage';
 import { ClientDetailPage } from './pages/admin/clients/ClientDetailPage';
+import { TrainersPage } from './pages/admin/trainers/TrainersPage';
+import { TrainerDetailPage } from './pages/admin/trainers/TrainerDetailPage';
 
 function RootRedirect() {
   const { user, initializing } = useAuth();
@@ -34,6 +36,8 @@ export default function App() {
       >
         <Route path="clients" element={<ClientsPage />} />
         <Route path="clients/:id" element={<ClientDetailPage />} />
+        <Route path="trainers" element={<TrainersPage />} />
+        <Route path="trainers/:id" element={<TrainerDetailPage />} />
       </Route>
 
       <Route

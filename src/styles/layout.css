@@ -866,3 +866,14 @@
     --btn-bg: var(--color-nav-hover-bg);
   }
 }
+
+.slot-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.inline-icon {
+  display: inline-block;
+  vertical-align: -2px;
+}
