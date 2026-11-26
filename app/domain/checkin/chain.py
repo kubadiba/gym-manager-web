@@ -68,6 +68,8 @@ class HasActiveMembershipHandler(CheckInHandler):
                 last = max(client.memberships, key=lambda m: (m.end_date, m.id))
                 if last.status == "cancelled":
                     raise CheckInRejected("Абонемент клієнта скасовано — потрібно оформити новий")
+                if last.policy.is_exhausted(last):
+                    raise CheckInRejected("Усі відвідування за абонементом використано — потрібно оформити новий")
                 raise CheckInRejected(f"Термін дії абонемента закінчився {_d(last.end_date)}")
             raise CheckInRejected("У клієнта немає активного абонемента")
         usable = [m for m in candidates if m.policy.can_visit(m, ctx.today)[0]]

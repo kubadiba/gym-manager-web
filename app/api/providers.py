@@ -4,7 +4,9 @@ from fastapi import Depends
 from app.core.deps import get_uow
 from app.repositories import UnitOfWork
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.catalog_service import HallService, TariffService
+from app.services.session_service import SessionService
 from app.services.client_service import ClientService
 from app.services.membership_service import MembershipService
 from app.services.payment_service import PaymentService
@@ -41,6 +43,17 @@ def get_client_service(
 
 def get_visit_service(uow: UnitOfWork = Depends(get_uow)) -> VisitService:
     return VisitService(uow)
+
+
+def get_session_service(uow: UnitOfWork = Depends(get_uow)) -> SessionService:
+    return SessionService(uow)
+
+
+def get_booking_service(
+    uow: UnitOfWork = Depends(get_uow),
+    sessions: SessionService = Depends(get_session_service),
+) -> BookingService:
+    return BookingService(uow, sessions)
 
 
 def get_payment_service(uow: UnitOfWork = Depends(get_uow)) -> PaymentService:
