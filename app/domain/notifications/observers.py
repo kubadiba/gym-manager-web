@@ -61,7 +61,8 @@ class MessageComposer:
         )]
 
     def _MembershipExpiringSoon(self, e: ev.MembershipExpiringSoon):
-        when = "сьогодні" if e.days_left <= 1 else f"через {e.days_left} дн."
+        delta = (e.end_date - e.occurred_at.date()).days
+        when = "сьогодні" if delta <= 0 else "завтра" if delta == 1 else f"через {delta} дн."
         return [OutgoingMessage(
             e.client_id, "membership_expiring", "Термін дії абонемента закінчується",
             f"Термін дії вашого абонемента «{e.tariff_name}» закінчується {when} ({_d(e.end_date)}). "

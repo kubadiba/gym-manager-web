@@ -9,7 +9,9 @@ from app.services.catalog_service import HallService, TariffService
 from app.services.session_service import SessionService
 from app.services.client_service import ClientService
 from app.services.membership_service import MembershipService
+from app.services.notification_service import NotificationService
 from app.services.payment_service import PaymentService
+from app.services.settings_service import SettingsService
 from app.services.trainer_service import TrainerService
 from app.services.visit_service import VisitService
 
@@ -54,6 +56,17 @@ def get_booking_service(
     sessions: SessionService = Depends(get_session_service),
 ) -> BookingService:
     return BookingService(uow, sessions)
+
+
+def get_notification_service(
+    uow: UnitOfWork = Depends(get_uow),
+    memberships: MembershipService = Depends(get_membership_service),
+) -> NotificationService:
+    return NotificationService(uow, memberships)
+
+
+def get_settings_service(uow: UnitOfWork = Depends(get_uow)) -> SettingsService:
+    return SettingsService(uow)
 
 
 def get_payment_service(uow: UnitOfWork = Depends(get_uow)) -> PaymentService:

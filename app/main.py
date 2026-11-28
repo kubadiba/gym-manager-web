@@ -1,5 +1,7 @@
-"""FastAPI application factory."""
-from contextlib import asynccontextmanager
+"""FastAPI application factory (composition root)."""
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,13 +12,24 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal, create_tables
 from app.core.events import EventBus
 from app.domain.notifications.observers import register_observers
+from app.services.scheduler import expiry_check_loop
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = get_settings()
     create_tables()
     register_observers(EventBus.instance(), SessionLocal)
+    task = None
+    if settings.enable_scheduler:
+        task = asyncio.create_task(expiry_check_loop(settings.expiry_check_interval_seconds))
     yield
+    if task is not None:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 def create_app() -> FastAPI:
