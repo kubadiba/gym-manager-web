@@ -6,6 +6,7 @@ from app.repositories import UnitOfWork
 from app.services.auth_service import AuthService
 from app.services.booking_service import BookingService
 from app.services.catalog_service import HallService, TariffService
+from app.services.report_facade import ReportFacade
 from app.services.session_service import SessionService
 from app.services.client_service import ClientService
 from app.services.membership_service import MembershipService
@@ -67,6 +68,14 @@ def get_notification_service(
 
 def get_settings_service(uow: UnitOfWork = Depends(get_uow)) -> SettingsService:
     return SettingsService(uow)
+
+
+def get_report_facade(
+    uow: UnitOfWork = Depends(get_uow),
+    memberships: MembershipService = Depends(get_membership_service),
+    sessions: SessionService = Depends(get_session_service),
+) -> ReportFacade:
+    return ReportFacade(uow, memberships, sessions)
 
 
 def get_payment_service(uow: UnitOfWork = Depends(get_uow)) -> PaymentService:

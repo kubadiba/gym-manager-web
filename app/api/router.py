@@ -8,6 +8,7 @@ from app.api.routers import (
     memberships,
     notifications,
     payments,
+    reports,
     sessions,
     settings,
     tariffs,
@@ -28,6 +29,7 @@ for module in (
     payments,
     notifications,
     me,
+    reports,
     settings,
 ):
     api_router.include_router(module.router)
