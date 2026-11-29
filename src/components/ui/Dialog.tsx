@@ -51,8 +51,14 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
 
   useEffect(() => {
     const dlg = ref.current;
+    const trigger = triggerRef;
     return () => {
-      if (dlg?.open) dlg.close();
+      if (dlg?.open) {
+        dlg.close();
+        // unmounted while open: still hand focus back to the trigger
+        const t = trigger.current;
+        if (t && document.contains(t)) requestAnimationFrame(() => t.focus());
+      }
     };
   }, []);
 

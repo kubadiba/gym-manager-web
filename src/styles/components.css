@@ -843,3 +843,10 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* Toggle buttons (aria-pressed): selected state uses the accent subtle ramp + check icon */
+.btn[aria-pressed='true'] {
+  --btn-bg: var(--color-accent-subtle);
+  --btn-fg: var(--color-accent-text);
+  --btn-border: var(--color-accent-border);
+}
