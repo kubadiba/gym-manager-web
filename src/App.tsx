@@ -21,6 +21,15 @@ import { PaymentsPage } from './pages/admin/PaymentsPage';
 import { NotificationsPage } from './pages/admin/NotificationsPage';
 import { ReportsPage } from './pages/admin/ReportsPage';
 import { SettingsPage } from './pages/admin/SettingsPage';
+import { ClientHomePage } from './pages/client/ClientHomePage';
+import { BuyMembershipPage } from './pages/client/BuyMembershipPage';
+import { ClientSchedulePage } from './pages/client/ClientSchedulePage';
+import {
+  ClientBookingsPage,
+  ClientNotificationsPage,
+  ClientProfilePage,
+  ClientVisitsPage,
+} from './pages/client/ClientPages';
 
 function RootRedirect() {
   const { user, initializing } = useAuth();
@@ -76,7 +85,15 @@ export default function App() {
             <AppShell role="client" />
           </RequireRole>
         }
-      ></Route>
+      >
+        <Route index element={<ClientHomePage />} />
+        <Route path="buy" element={<BuyMembershipPage />} />
+        <Route path="schedule" element={<ClientSchedulePage />} />
+        <Route path="bookings" element={<ClientBookingsPage />} />
+        <Route path="visits" element={<ClientVisitsPage />} />
+        <Route path="notifications" element={<ClientNotificationsPage />} />
+        <Route path="profile" element={<ClientProfilePage />} />
+      </Route>
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

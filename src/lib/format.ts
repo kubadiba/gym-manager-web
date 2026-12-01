@@ -20,6 +20,7 @@ const dateTimeFmt = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'sh
 const timeFmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
 const weekdayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
 const weekdayLong = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+const monthShortFmt = new Intl.DateTimeFormat(LOCALE, { month: 'short' });
 const monthFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long' });
 
 /** Parse "YYYY-MM-DD" or naive ISO datetime as local time */
@@ -41,6 +42,7 @@ export const fmt = {
   weekday: (d: Date) => weekdayFmt.format(d),
   dayLong: (d: Date) => weekdayLong.format(d),
   month: (m: number) => monthFmt.format(new Date(2026, m - 1, 1)),
+  monthShort: (d: Date) => monthShortFmt.format(d).replace('.', ''),
   timeRange: (a: string, b: string) => `${fmt.time(a)}–${fmt.time(b)}`,
 };
 
@@ -83,6 +85,12 @@ export function plural(n: number, forms: [string, string, string]): string {
   const rule = new Intl.PluralRules(LOCALE).select(n);
   const form = rule === 'one' ? forms[0] : rule === 'few' ? forms[1] : forms[2];
   return `${num.format(n)} ${form}`;
+}
+
+/** Only the word form: pluralWord(5, ['день', 'дні', 'днів']) → 'днів' */
+export function pluralWord(n: number, forms: [string, string, string]): string {
+  const rule = new Intl.PluralRules(LOCALE).select(n);
+  return rule === 'one' ? forms[0] : rule === 'few' ? forms[1] : forms[2];
 }
 
 export const WEEKDAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
