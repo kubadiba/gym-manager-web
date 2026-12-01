@@ -16,6 +16,11 @@ import { TariffsPage } from './pages/admin/TariffsPage';
 import { MembershipsPage } from './pages/admin/memberships/MembershipsPage';
 import { VisitsPage } from './pages/admin/VisitsPage';
 import { SessionsPage } from './pages/admin/sessions/SessionsPage';
+import { DashboardPage } from './pages/admin/DashboardPage';
+import { PaymentsPage } from './pages/admin/PaymentsPage';
+import { NotificationsPage } from './pages/admin/NotificationsPage';
+import { ReportsPage } from './pages/admin/ReportsPage';
+import { SettingsPage } from './pages/admin/SettingsPage';
 
 function RootRedirect() {
   const { user, initializing } = useAuth();
@@ -48,6 +53,11 @@ export default function App() {
         <Route path="memberships" element={<MembershipsPage />} />
         <Route path="visits" element={<VisitsPage />} />
         <Route path="sessions" element={<SessionsPage />} />
+        <Route index element={<DashboardPage />} />
+        <Route path="payments" element={<PaymentsPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
       </Route>
 
       <Route
