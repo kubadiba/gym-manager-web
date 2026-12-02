@@ -22,6 +22,7 @@ import { NotificationsPage } from './pages/admin/NotificationsPage';
 import { ReportsPage } from './pages/admin/ReportsPage';
 import { SettingsPage } from './pages/admin/SettingsPage';
 import { ClientHomePage } from './pages/client/ClientHomePage';
+import { TrainerClientsPage, TrainerProfilePage, TrainerSchedulePage } from './pages/trainer/TrainerPages';
 import { BuyMembershipPage } from './pages/client/BuyMembershipPage';
 import { ClientSchedulePage } from './pages/client/ClientSchedulePage';
 import {
@@ -76,7 +77,11 @@ export default function App() {
             <AppShell role="trainer" />
           </RequireRole>
         }
-      ></Route>
+      >
+        <Route index element={<TrainerSchedulePage />} />
+        <Route path="clients" element={<TrainerClientsPage />} />
+        <Route path="profile" element={<TrainerProfilePage />} />
+      </Route>
 
       <Route
         path="/client"
