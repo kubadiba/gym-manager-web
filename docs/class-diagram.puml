@@ -1,0 +1,306 @@
+@startuml class-diagram
+' Діаграма класів — сутності предметної області та ключові класи патернів
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "models (сутності)" {
+  class User {
+    id: int
+    email: str
+    password_hash: str
+    role: admin|trainer|client
+    full_name: str
+  }
+  class Client {
+    id: int
+    full_name: str
+    birth_date: date
+    phone: str
+    email: str
+    notes: str
+    --
+    +age(): int
+    +active_membership(): Membership
+    +last_visit_at(): datetime
+  }
+  class Trainer {
+    id: int
+    full_name: str
+    specialization: str
+    is_active: bool
+    --
+    +is_working(weekday, start, end): bool
+  }
+  class WorkSlot {
+    weekday: 0..6
+    start_time: HH:MM
+    end_time: HH:MM
+    --
+    +covers(start, end): bool
+  }
+  class Hall {
+    id: int
+    name: str
+    capacity: int
+    is_active: bool
+  }
+  class TariffPlan {
+    id: int
+    name: str
+    kind: single|visit_pack|monthly|yearly|custom
+    duration_days: int
+    visits_limit: int
+    price: float
+    is_active: bool
+  }
+  class Membership {
+    id: int
+    kind: str
+    start_date: date
+    end_date: date
+    visits_left: int
+    price_paid: float
+    status: active|expired|frozen|cancelled
+    frozen_until: date
+    --
+    +policy(): MembershipPolicy
+    +days_left(): int
+  }
+  class Visit {
+    check_in_at: datetime
+    check_out_at: datetime
+  }
+  class TrainingSession {
+    title: str
+    kind: group|individual
+    start_at: datetime
+    end_at: datetime
+    capacity: int
+    price: float
+    status: scheduled|cancelled|completed
+    --
+    +booked_count(): int
+    +overlaps(start, end): bool
+  }
+  class Booking {
+    status: booked|cancelled|attended|missed
+    created_at: datetime
+  }
+  class Payment {
+    amount: float
+    method: cash|card|online
+    purpose: str
+    paid_at: datetime
+  }
+  class Notification {
+    kind: str
+    message: str
+    channel: in_app|email|sms
+    is_read: bool
+  }
+  class Setting {
+    key: str
+    value: json
+  }
+}
+
+User "0..1" --> "0..1" Client : client_id
+User "0..1" --> "0..1" Trainer : trainer_id
+Client "1" *-- "0..*" Membership
+Client "1" *-- "0..*" Visit
+Client "1" *-- "0..*" Booking
+Client "1" *-- "0..*" Payment
+Client "1" *-- "0..*" Notification
+Membership "0..*" --> "1" TariffPlan
+Visit "0..*" --> "0..1" Membership
+Trainer "1" *-- "0..*" WorkSlot
+Trainer "1" -- "0..*" TrainingSession : веде >
+Hall "1" -- "0..*" TrainingSession : проходить у <
+TrainingSession "1" -- "0..*" Booking
+Payment "0..*" --> "0..1" Membership
+Payment "0..*" --> "0..1" Booking
+
+package "repositories (Repository, Unit of Work)" {
+  class "BaseRepository<T>" as BaseRepository {
+    +get(id): T
+    +list(criteria): List<T>
+    +add(entity): T
+    +delete(entity)
+  }
+  class ClientRepository
+  class MembershipRepository
+  class SessionRepository
+  class "…інші репозиторії" as OtherRepos
+  class UnitOfWork {
+    clients, trainers, halls, tariffs,
+    memberships, visits, sessions,
+    bookings, payments, notifications, settings
+    --
+    +commit()
+    +rollback()
+  }
+  BaseRepository <|-- ClientRepository
+  BaseRepository <|-- MembershipRepository
+  BaseRepository <|-- SessionRepository
+  BaseRepository <|-- OtherRepos
+  UnitOfWork o-- ClientRepository
+  UnitOfWork o-- MembershipRepository
+  UnitOfWork o-- SessionRepository
+  UnitOfWork o-- OtherRepos
+}
+
+package "domain.membership (Factory Method + Strategy)" {
+  class MembershipFactory {
+    +create(client, tariff, start): Membership
+    +register(kind, creator)
+  }
+  abstract class MembershipPolicy {
+    +initialize(m, tariff, start)
+    +compute_end_date(start, tariff): date
+    +can_visit(m, day): (bool, str)
+    +consume_visit(m)
+    +is_exhausted(m): bool
+    +days_left(m, today): int
+  }
+  class TimeBasedPolicy
+  class VisitPackPolicy
+  class SingleVisitPolicy
+  MembershipPolicy <|-- TimeBasedPolicy
+  MembershipPolicy <|-- VisitPackPolicy
+  VisitPackPolicy <|-- SingleVisitPolicy
+  MembershipFactory ..> MembershipPolicy : обирає
+  MembershipFactory ..> Membership : <<create>>
+  Membership ..> MembershipPolicy : делегує
+}
+
+package "domain.checkin (Chain of Responsibility)" {
+  abstract class CheckInHandler {
+    -next: CheckInHandler
+    +set_next(h): CheckInHandler
+    +handle(ctx)
+    #check(ctx)
+  }
+  class ClientExistsHandler
+  class HasActiveMembershipHandler
+  class MembershipValidHandler
+  class VisitsLeftHandler
+  class NotAlreadyInsideHandler
+  CheckInHandler <|-- ClientExistsHandler
+  CheckInHandler <|-- HasActiveMembershipHandler
+  CheckInHandler <|-- MembershipValidHandler
+  CheckInHandler <|-- VisitsLeftHandler
+  CheckInHandler <|-- NotAlreadyInsideHandler
+  CheckInHandler o-- CheckInHandler : next
+}
+
+package "core / domain.notifications (Observer, Singleton, Strategy, Adapter)" {
+  class EventBus <<Singleton>> {
+    -subscribers: Map<type, Observer[]>
+    +instance(): EventBus
+    +subscribe(type, observer)
+    +publish(event)
+  }
+  interface Observer {
+    +handle(event)
+  }
+  class NotificationObserver
+  class AuditLogObserver
+  abstract class DomainEvent
+  class MembershipPurchased
+  class MembershipExpiringSoon
+  class MembershipExpired
+  class SessionCancelled
+  class BookingCreated
+  interface NotificationChannel {
+    +name: str
+    +send(recipient, subject, message): bool
+  }
+  class InAppChannel
+  class EmailAdapter
+  class SmsGatewayAdapter
+  class FakeSmtpClient {
+    +send_mail(from, to[], raw)
+  }
+  class FakeSmsGatewayClient {
+    +push(payload): int
+  }
+  class ChannelRegistry
+
+  DomainEvent <|-- MembershipPurchased
+  DomainEvent <|-- MembershipExpiringSoon
+  DomainEvent <|-- MembershipExpired
+  DomainEvent <|-- SessionCancelled
+  DomainEvent <|-- BookingCreated
+  Observer <|.. NotificationObserver
+  Observer <|.. AuditLogObserver
+  EventBus o-- Observer
+  NotificationChannel <|.. InAppChannel
+  NotificationChannel <|.. EmailAdapter
+  NotificationChannel <|.. SmsGatewayAdapter
+  EmailAdapter --> FakeSmtpClient : адаптує
+  SmsGatewayAdapter --> FakeSmsGatewayClient : адаптує
+  ChannelRegistry o-- NotificationChannel
+  NotificationObserver --> ChannelRegistry
+  NotificationObserver ..> Notification : <<create>>
+}
+
+package "domain.reports (Template Method) / services (Facade)" {
+  abstract class BaseReport {
+    +generate(params)  <<template method>>
+    #prepare(params)
+    #collect(params)
+    #aggregate(raw, params)
+    #format(agg, params)
+  }
+  class ClientActivityReport
+  class IncomeReport
+  class TrainerLoadReport
+  class HallLoadReport
+  class ReportFacade <<Facade>> {
+    +dashboard()
+    +client_activity(from, to)
+    +income(period, year, month)
+    +trainer_load(from, to)
+    +hall_load(from, to)
+  }
+  BaseReport <|-- ClientActivityReport
+  BaseReport <|-- IncomeReport
+  BaseReport <|-- TrainerLoadReport
+  BaseReport <|-- HallLoadReport
+  ReportFacade ..> BaseReport
+  BaseReport --> UnitOfWork
+}
+
+package "services" {
+  class MembershipService {
+    +purchase(client_id, tariff_id, start, method)
+    +freeze(id, days) / unfreeze(id) / cancel(id)
+    +refresh_statuses()
+  }
+  class VisitService {
+    +check_in(client_id)
+    +check_out(visit_id)
+  }
+  class SessionService {
+    +create / update / cancel
+  }
+  class BookingService {
+    +book / cancel / mark_attendance
+  }
+  class NotificationService {
+    +run_expiry_check(): int
+  }
+  class "Settings (pydantic-settings)" as AppSettings <<Singleton>>
+}
+
+MembershipService --> MembershipFactory
+MembershipService --> UnitOfWork
+MembershipService ..> EventBus : publish
+VisitService --> CheckInHandler
+VisitService --> UnitOfWork
+SessionService ..> EventBus : publish
+BookingService ..> EventBus : publish
+NotificationService ..> EventBus : publish
+NotificationService --> MembershipService
+@enduml

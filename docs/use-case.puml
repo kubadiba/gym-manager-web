@@ -1,0 +1,128 @@
+@startuml use-case
+' Діаграма варіантів використання — ІС управління фітнес-клубом
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Адміністратор" as Admin
+actor "Тренер" as Trainer
+actor "Клієнт" as Client
+actor "Система /\nПланувальник" as Scheduler <<system>>
+actor "Гість" as Guest
+
+rectangle "Інформаційна система фітнес-клубу" {
+  usecase "Увійти в систему" as UC_Login
+  usecase "Зареєструватися" as UC_Register
+
+  package "Облік клієнтів" {
+    usecase "Вести картки клієнтів\n(ПІБ, вік, телефон)" as UC_Clients
+    usecase "Шукати / фільтрувати\nклієнтів" as UC_Search
+  }
+
+  package "Абонементи та тарифи" {
+    usecase "Керувати тарифними\nпланами" as UC_Tariffs
+    usecase "Оформити абонемент" as UC_Buy
+    usecase "Створити абонемент\nза видом тарифу" as UC_Factory
+    usecase "Прийняти оплату" as UC_Pay
+    usecase "Заморозити / розморозити /\nскасувати абонемент" as UC_Freeze
+    usecase "Купити абонемент онлайн" as UC_BuyOnline
+  }
+
+  package "Відвідування" {
+    usecase "Зареєструвати вхід клієнта\n(check-in)" as UC_CheckIn
+    usecase "Перевірити право на вхід\n(ланцюг перевірок)" as UC_Validate
+    usecase "Зареєструвати вихід" as UC_CheckOut
+  }
+
+  package "Тренери та розклад" {
+    usecase "Керувати профілями\nтренерів" as UC_Trainers
+    usecase "Задати графік роботи" as UC_WorkSchedule
+    usecase "Планувати заняття" as UC_Sessions
+    usecase "Перевірити конфлікти\nзалу / тренера / графіка" as UC_Conflicts
+    usecase "Керувати залами" as UC_Halls
+    usecase "Переглядати свій розклад\nі своїх клієнтів" as UC_TrainerView
+    usecase "Відмічати відвідування\nзаняття" as UC_Attendance
+  }
+
+  package "Записи на заняття" {
+    usecase "Записатися на групове /\nіндивідуальне заняття" as UC_Book
+    usecase "Скасувати запис" as UC_CancelBooking
+    usecase "Скасувати заняття" as UC_CancelSession
+  }
+
+  package "Повідомлення" {
+    usecase "Перевірити терміни\nабонементів" as UC_Expiry
+    usecase "Надіслати повідомлення\n(in-app / e-mail / SMS)" as UC_Notify
+    usecase "Переглядати повідомлення" as UC_ReadNotif
+  }
+
+  package "Звіти та налаштування" {
+    usecase "Переглядати дашборд" as UC_Dashboard
+    usecase "Звіт про активність\nклієнтів" as UC_RepActivity
+    usecase "Звіт про доходи\n(місяць / рік)" as UC_RepIncome
+    usecase "Звіт про завантаженість\nтренерів і залів" as UC_RepLoad
+    usecase "Змінювати налаштування\nклубу" as UC_Settings
+  }
+
+  usecase "Переглядати каталог\n(тарифи, тренери, розклад)" as UC_Catalog
+  usecase "Переглядати свої абонементи,\nвідвідування та записи" as UC_MyData
+}
+
+Guest --> UC_Register
+Guest --> UC_Catalog
+
+Admin --> UC_Login
+Admin --> UC_Clients
+Admin --> UC_Search
+Admin --> UC_Tariffs
+Admin --> UC_Buy
+Admin --> UC_Freeze
+Admin --> UC_CheckIn
+Admin --> UC_CheckOut
+Admin --> UC_Trainers
+Admin --> UC_WorkSchedule
+Admin --> UC_Halls
+Admin --> UC_Sessions
+Admin --> UC_Book
+Admin --> UC_CancelSession
+Admin --> UC_Attendance
+Admin --> UC_Dashboard
+Admin --> UC_RepActivity
+Admin --> UC_RepIncome
+Admin --> UC_RepLoad
+Admin --> UC_Settings
+Admin --> UC_Expiry
+
+Trainer --> UC_Login
+Trainer --> UC_TrainerView
+Trainer --> UC_Attendance
+Trainer --> UC_Catalog
+
+Client --> UC_Login
+Client --> UC_Catalog
+Client --> UC_BuyOnline
+Client --> UC_Book
+Client --> UC_CancelBooking
+Client --> UC_MyData
+Client --> UC_ReadNotif
+
+Scheduler --> UC_Expiry
+
+UC_Buy ..> UC_Factory : <<include>>
+UC_Buy ..> UC_Pay : <<include>>
+UC_BuyOnline ..> UC_Factory : <<include>>
+UC_BuyOnline ..> UC_Pay : <<include>>
+UC_CheckIn ..> UC_Validate : <<include>>
+UC_Sessions ..> UC_Conflicts : <<include>>
+UC_Expiry ..> UC_Notify : <<include>>
+UC_CancelSession ..> UC_Notify : <<include>>
+UC_Book ..> UC_Notify : <<include>>
+UC_Book ..> UC_Pay : <<extend>>\n(індивідуальне)
+UC_Buy ..> UC_Notify : <<include>>
+UC_RepIncome ..> UC_Dashboard : <<extend>>
+
+note right of Scheduler
+  Запускає перевірку на старті
+  сервера та щогодини
+end note
+@enduml
