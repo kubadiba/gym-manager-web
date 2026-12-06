@@ -108,10 +108,12 @@ interface ConfirmProps {
   tone?: 'danger' | 'primary';
   onConfirm: () => Promise<unknown> | void;
   onClose: () => void;
+  /** Dismiss button. Not «Скасувати»: next to «Скасувати абонемент» it reads as the same action. */
+  dismissLabel?: string;
 }
 
 /** Confirmation for destructive actions: title names action + object, buttons are verb + object. */
-export function ConfirmDialog({ open, title, message, confirmLabel, tone = 'danger', onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel, tone = 'danger', onConfirm, onClose, dismissLabel = 'Залишити без змін' }: ConfirmProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -139,7 +141,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, tone = 'dang
       title={title}
       footer={
         <>
-          <Button onClick={onClose}>Скасувати</Button>
+          <Button onClick={onClose}>{dismissLabel}</Button>
           <Button variant={tone} loading={busy} onClick={handle}>
             {confirmLabel}
           </Button>

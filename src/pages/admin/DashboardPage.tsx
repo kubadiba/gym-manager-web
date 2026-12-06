@@ -47,7 +47,7 @@ export function DashboardPage() {
               <div key={k.label} className="card kpi">
                 <span className="kpi__label">{k.label}</span>
                 <span className="kpi__value">
-                  {q.isPending ? <span className="skeleton" style={{ display: 'block', width: '4ch', height: '2rem' }} aria-label="Завантаження" /> : k.money ? fmt.money(k.value) : fmt.number(k.value)}
+                  {q.isPending ? <><span className="skeleton" style={{ display: "block", width: "4ch", height: "2rem" }} aria-hidden="true" /><span className="visually-hidden">Завантаження</span></> : k.money ? fmt.money(k.value) : fmt.number(k.value)}
                 </span>
                 <Link to={k.to} className="kpi__meta">
                   Детальніше<span className="visually-hidden">: {k.label}</span>

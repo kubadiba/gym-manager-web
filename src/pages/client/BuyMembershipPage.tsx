@@ -51,6 +51,7 @@ export function BuyMembershipPage() {
       <ConfirmDialog
         open={!!selected}
         tone="primary"
+        dismissLabel="Обрати інший тариф"
         title={`Купити «${selected?.name ?? ''}»?`}
         message={
           selected && (

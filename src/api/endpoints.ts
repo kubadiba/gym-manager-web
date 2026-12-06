@@ -122,7 +122,9 @@ export const meApi = {
   buyMembership: (tariff_plan_id: number) => http.post<Membership>('/me/memberships', { tariff_plan_id }),
   visits: () => http.get<Visit[]>('/me/visits'),
   bookings: () => http.get<Booking[]>('/me/bookings'),
-  notifications: () => http.get<Notification[]>('/me/notifications'),
+  /** Backend stores one row per channel (in_app, email…); the cabinet shows the in-app copy only. */
+  notifications: () =>
+    http.get<Notification[]>('/me/notifications').then((list) => list.filter((n) => n.channel === 'in_app')),
   markRead: (id: number) => http.post<Notification>(`/me/notifications/${id}/read`),
 };
 

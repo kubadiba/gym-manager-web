@@ -103,7 +103,7 @@ export function HallsPage() {
   const [toDelete, setToDelete] = useState<Hall | null>(null);
   const del = useApiMutation((h: Hall) => hallsApi.remove(h.id), {
     invalidate: [['halls']],
-    success: (_d, h) => `Зал «${h.name}» видалено`,
+    success: (_d, h) => `Зал «${h.name}» закрито`,
     silentError: true,
   });
 
@@ -174,7 +174,9 @@ export function HallsPage() {
                             setOpen(true);
                           }}
                         />
-                        <Button variant="danger-ghost" size="sm" icon="trash" title="Видалити" aria-label={`Видалити зал ${h.name}`} onClick={() => setToDelete(h)} />
+                        {h.is_active && (
+                          <Button variant="danger-ghost" size="sm" icon="ban" title="Закрити зал" aria-label={`Закрити зал ${h.name}`} onClick={() => setToDelete(h)} />
+                        )}
                       </span>
                     </td>
                   </tr>
@@ -187,9 +189,9 @@ export function HallsPage() {
       <HallDialog open={open} hall={editing} onClose={() => setOpen(false)} />
       <ConfirmDialog
         open={!!toDelete}
-        title={`Видалити зал «${toDelete?.name ?? ''}»?`}
-        message="Зал зникне зі списку для планування занять. Якщо в ньому вже є заняття, сервер може відхилити видалення — тоді позначте зал як закритий."
-        confirmLabel="Видалити зал"
+        title={`Закрити зал «${toDelete?.name ?? ""}»?`}
+        message="Зал стане недоступним для нових занять. Уже заплановані заняття та історія збережуться; відкрити зал знову можна в редагуванні."
+        confirmLabel="Закрити зал"
         onConfirm={() => del.mutateAsync(toDelete!)}
         onClose={() => setToDelete(null)}
       />

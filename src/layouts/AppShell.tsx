@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Icon, type IconName } from '../components/Icon';
@@ -98,20 +98,33 @@ function BrandMark() {
 export function AppShell({ role }: { role: Role }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const wasOpen = useRef(false);
+  const closedByNav = useRef(false);
   const location = useLocation();
   useRouteFocus();
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (wasOpen.current) closedByNav.current = true;
+    setOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const main = document.getElementById('main');
     main?.toggleAttribute('inert', open);
-    if (!open) return;
+    document.querySelector('.topbar')?.toggleAttribute('inert', open);
+    if (!open) {
+      // drawer just closed by Escape or the close button: hand focus back to the toggle
+      // after navigating, the route's h1 takes focus instead (main was inert while the drawer was open)
+      if (wasOpen.current) document.getElementById(closedByNav.current ? 'page-title' : 'nav-toggle')?.focus();
+      closedByNav.current = false;
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
     document.querySelector<HTMLElement>('#sidebar .nav a')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false);
-        document.getElementById('nav-toggle')?.focus();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -152,6 +165,16 @@ export function AppShell({ role }: { role: Role }) {
         {open && <button className="sidebar-scrim" aria-label="Закрити меню" tabIndex={-1} onClick={() => setOpen(false)} />}
 
         <aside id="sidebar" className="sidebar" data-open={open} aria-label="Бічна панель">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="x"
+            className="sidebar__close"
+            aria-label="Закрити меню"
+            onClick={() => {
+              setOpen(false);
+            }}
+          />
           <NavLink to={home} className="brand">
             <BrandMark />
             <Brand />

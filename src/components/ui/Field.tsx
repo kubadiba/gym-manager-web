@@ -31,7 +31,7 @@ export function Field({ label, error, hint, required, className, children }: Fie
   const control = isValidElement(children)
     ? cloneElement(children, {
         id,
-        'aria-invalid': error ? true : undefined,
+        'aria-invalid': error ? true : children.props['aria-invalid'],
         'aria-describedby': describedBy,
         required,
       })
