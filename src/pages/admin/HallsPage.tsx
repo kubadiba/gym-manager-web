@@ -10,7 +10,7 @@ import { Field, FormAlert, Input, Textarea, focusFirstInvalid } from '../../comp
 import { useToast } from '../../components/ui/Toast';
 import { useApiMutation } from '../../lib/mutations';
 import { usePageTitle } from '../../lib/hooks';
-import { hasErrors, orNull } from '../../lib/validation';
+import { hasErrors } from '../../lib/validation';
 
 type Form = { name: string; capacity: string; description: string; is_active: boolean };
 type Errors = Partial<Record<'name' | 'capacity' | 'description', string>>;
@@ -47,7 +47,7 @@ function HallDialog({ open, hall, onClose }: { open: boolean; hall: Hall | null;
     if (hasErrors(errs)) return focusFirstInvalid(formRef.current);
     setBusy(true);
     try {
-      const body = { name: form.name.trim(), capacity: cap, description: orNull(form.description), is_active: form.is_active };
+      const body = { name: form.name.trim(), capacity: cap, description: form.description.trim(), is_active: form.is_active };
       if (hall) await hallsApi.update(hall.id, body);
       else await hallsApi.create(body);
       qc.invalidateQueries({ queryKey: ['halls'] });

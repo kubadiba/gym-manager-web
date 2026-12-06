@@ -11,7 +11,7 @@ import { useToast } from '../../components/ui/Toast';
 import { useApiMutation } from '../../lib/mutations';
 import { usePageTitle } from '../../lib/hooks';
 import { fmt, labels } from '../../lib/format';
-import { hasErrors, orNull } from '../../lib/validation';
+import { hasErrors } from '../../lib/validation';
 
 type Form = { name: string; kind: TariffKind; duration_days: string; visits_limit: string; price: string; description: string; is_active: boolean };
 type Errors = Partial<Record<keyof Form, string>>;
@@ -73,7 +73,7 @@ function TariffDialog({ open, tariff, onClose }: { open: boolean; tariff: Tariff
     if (hasErrors(errs)) return focusFirstInvalid(formRef.current);
     setBusy(true);
     try {
-      const body = { name: form.name.trim(), kind: form.kind, duration_days: dur, visits_limit: lim, price, description: orNull(form.description), is_active: form.is_active };
+      const body = { name: form.name.trim(), kind: form.kind, duration_days: dur, visits_limit: lim, price, description: form.description.trim(), is_active: form.is_active };
       if (tariff) await tariffsApi.update(tariff.id, body);
       else await tariffsApi.create(body);
       qc.invalidateQueries({ queryKey: ['tariffs'] });

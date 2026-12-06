@@ -71,7 +71,7 @@ export function ClientFormDialog({
         birth_date: form.birth_date || null,
         phone: form.phone.trim(),
         email: orNull(form.email),
-        notes: orNull(form.notes),
+        notes: form.notes.trim(),
       };
       const saved = client ? await clientsApi.update(client.id, body) : await clientsApi.create(body);
       qc.invalidateQueries({ queryKey: ['clients'] });

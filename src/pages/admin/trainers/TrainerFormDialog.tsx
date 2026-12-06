@@ -61,7 +61,7 @@ export function TrainerFormDialog({ open, trainer, onClose }: { open: boolean; t
         specialization: form.specialization.trim(),
         phone: form.phone.trim(),
         email: orNull(form.email),
-        bio: orNull(form.bio),
+        bio: form.bio.trim(),
       };
       if (!trainer && form.password) body.password = form.password;
       const saved = trainer ? await trainersApi.update(trainer.id, body) : await trainersApi.create(body);

@@ -53,7 +53,8 @@ export interface ClientInput {
   birth_date: string | null;
   phone: string;
   email: string | null;
-  notes: string | null;
+  /** backend expects a string; send '' when empty */
+  notes: string;
 }
 
 export interface WorkSlot {
@@ -79,7 +80,7 @@ export interface TrainerInput {
   specialization: string;
   phone: string;
   email: string | null;
-  bio: string | null;
+  bio: string;
   password?: string;
 }
 
@@ -90,7 +91,7 @@ export interface Hall {
   description: string | null;
   is_active: boolean;
 }
-export type HallInput = Omit<Hall, 'id'>;
+export type HallInput = Omit<Hall, 'id' | 'description'> & { description: string };
 
 export interface TariffPlan {
   id: number;
@@ -102,7 +103,7 @@ export interface TariffPlan {
   description: string | null;
   is_active: boolean;
 }
-export type TariffInput = Omit<TariffPlan, 'id'>;
+export type TariffInput = Omit<TariffPlan, 'id' | 'description'> & { description: string };
 
 export interface Visit {
   id: number;
