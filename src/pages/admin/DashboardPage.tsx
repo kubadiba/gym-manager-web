@@ -14,12 +14,11 @@ export function DashboardPage() {
   usePageTitle('Огляд');
   const { user } = useAuth();
   const q = useQuery({ queryKey: ['dashboard'], queryFn: reportsApi.dashboard, refetchInterval: 60_000 });
-  const firstName = user?.full_name.split(' ')[1] ?? user?.full_name ?? '';
 
   return (
     <>
       <PageHeader
-        title={`Вітаємо, ${firstName}`}
+        title={user ? `Вітаємо, ${user.full_name}` : 'Огляд'}
         description={`Сьогодні ${todayLong.format(new Date())}. Ось що відбувається в клубі.`}
         actions={
           <>

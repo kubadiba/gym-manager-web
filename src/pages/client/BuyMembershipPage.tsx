@@ -39,7 +39,7 @@ export function BuyMembershipPage() {
                 key={t.id}
                 tariff={t}
                 action={
-                  <Button variant="secondary" block onClick={() => setSelected(t)} aria-label={`Купити: ${t.name}, ${fmt.money(t.price)}`}>
+                  <Button variant="secondary" block onClick={() => setSelected(t)} aria-label={`Купити за ${fmt.money(t.price)}: ${t.name}`}>
                     Купити за {fmt.money(t.price)}
                   </Button>
                 }

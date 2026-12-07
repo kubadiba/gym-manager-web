@@ -26,7 +26,7 @@ export function ClientHomePage() {
     <>
       <PageHeader
         title="Мій абонемент"
-        description={me.data ? `Вітаємо, ${me.data.full_name.split(' ')[1] ?? me.data.full_name}!` : undefined}
+        description={me.data ? `Вітаємо, ${me.data.full_name}!` : undefined}
         actions={
           <ButtonLink to="/client/buy" variant="primary" icon="card">
             {m ? 'Купити ще абонемент' : 'Купити абонемент'}

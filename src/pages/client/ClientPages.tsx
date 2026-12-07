@@ -182,7 +182,7 @@ export function ClientNotificationsPage() {
                         </p>
                       </div>
                       {!n.is_read && (
-                        <Button size="sm" variant="ghost" loading={busyId === n.id} onClick={() => markRead([n.id])} aria-label={`Позначити прочитаним: ${n.message}`}>
+                        <Button size="sm" variant="ghost" loading={busyId === n.id} onClick={() => markRead([n.id])} aria-label={`Позначити як прочитано: ${n.message}`}>
                           Прочитано
                         </Button>
                       )}
