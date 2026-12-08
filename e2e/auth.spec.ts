@@ -18,12 +18,11 @@ test.describe('Автентифікація', () => {
     await expect(page.getByLabel('Email')).toBeFocused();
   });
 
-  test('кнопка демо-доступу заповнює форму', async ({ page }) => {
+  test('на сторінці входу немає демо-доступів', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Заповнити як: Тренер' }).click();
-    await expect(page.getByLabel('Email')).toHaveValue(USERS.trainer.email);
-    await page.getByRole('button', { name: 'Увійти' }).click();
-    await expect(page).toHaveURL(/\/trainer$/);
+    await expect(page.getByRole('heading', { name: 'Вхід до системи' })).toBeVisible();
+    await expect(page.getByText('Демо-доступи')).toHaveCount(0);
+    await expect(page.getByText(USERS.admin.password)).toHaveCount(0);
   });
 
   for (const role of ['admin', 'trainer', 'client'] as const) {

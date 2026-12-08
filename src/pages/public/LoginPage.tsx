@@ -8,12 +8,6 @@ import { errorMessage } from '../../api/client';
 import { usePageTitle } from '../../lib/hooks';
 import { AuthLayout } from './AuthLayout';
 
-const DEMO = [
-  { label: 'Адміністратор', email: 'admin@club.ua', password: 'admin123' },
-  { label: 'Тренер', email: 'trainer@club.ua', password: 'trainer123' },
-  { label: 'Клієнт', email: 'client@club.ua', password: 'client123' },
-];
-
 export function LoginPage() {
   usePageTitle('Вхід');
   const { user, login, sessionExpired } = useAuth();
@@ -88,28 +82,6 @@ export function LoginPage() {
       <p className="auth__switch">
         Ще не маєте акаунта? <Link to="/register">Зареєструватися</Link>
       </p>
-      <div className="demo-creds">
-        <strong>Демо-доступи</strong>
-        <ul>
-          {DEMO.map((d) => (
-            <li key={d.email}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail(d.email);
-                  setPassword(d.password);
-                  setErrors({});
-                }}
-              >
-                Заповнити як: {d.label}
-              </button>{' '}
-              <span className="muted">
-                {d.email} / {d.password}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </AuthLayout>
   );
 }
